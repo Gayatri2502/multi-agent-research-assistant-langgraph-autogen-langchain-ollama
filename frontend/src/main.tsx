@@ -6,10 +6,12 @@ import { EvaluatePage } from './pages/EvaluatePage';
 import { PlaygroundPage } from './pages/PlaygroundPage';
 import { ResearchPage } from './pages/ResearchPage';
 import { RunPage } from './pages/RunPage';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import './styles.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    <ErrorBoundary>
     <BrowserRouter>
       <Routes>
         <Route element={<Shell />}>
@@ -21,5 +23,6 @@ createRoot(document.getElementById('root')!).render(
         </Route>
       </Routes>
     </BrowserRouter>
+    </ErrorBoundary>
   </StrictMode>,
 );

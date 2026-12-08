@@ -51,7 +51,10 @@ async function call<T>(path: string, init?: RequestInit, base = backendUrl()): P
   let response: Response;
   try { response = await fetch(base + path, init); }
   catch { throw new ApiError('Cannot reach the Research Studio backend. Start it on your computer with ./run.sh.', 0); }
-  const body = response.headers.get('content-type')?.includes('json') ? await response.json() : await response.text();
+  const isJson = response.headers.get('content-type')?.includes('json');
+  // A static host answers unknown paths with the app's index.html (status 200). That is not a backend.
+  if (!isJson) throw new ApiError('No Research Studio backend at this address.', response.status === 200 ? 404 : response.status);
+  const body = await response.json();
   if (!response.ok) {
     const d = typeof body === 'object' && body ? body.detail : body;
     throw new ApiError(Array.isArray(d) ? d.map((x: { msg: string }) => x.msg).join(' ') : String(d || response.statusText), response.status);
@@ -61,7 +64,11 @@ async function call<T>(path: string, init?: RequestInit, base = backendUrl()): P
 const post = <T,>(path: string, data: unknown) => call<T>(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
 
 export const api = {
-  config: (base?: string) => call<Config>('/api/config', undefined, base),
+  config: async (base?: string) => {
+    const config = await call<Config>('/api/config', undefined, base);
+    if (!config?.ollama || !config.providers) throw new ApiError('No Research Studio backend at this address.', 404);
+    return config;
+  },
   runs: () => call<RunSummary[]>('/api/runs'),
   run: (id: string) => call<Run>(`/api/runs/${id}`),
   start: (topic: string, mode: Run['mode'], settings: Settings) => post<Run>('/api/runs', { topic, mode, settings }),
