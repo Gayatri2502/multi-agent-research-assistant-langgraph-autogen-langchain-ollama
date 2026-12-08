@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+/* Research Studio keeps its established black / white / gray identity.
+   Colour appears only where a metric must say pass or fail. */
+@theme {
+  --color-canvas: #fafafa;
+  --color-sheet: #ffffff;
+  --color-ink: #000000;
+  --color-graphite: #2b2b2b;
+  --color-ash: #6a6a6a;
+  --color-fog: #a3a3a3;
+  --color-line: #e2e2e2;
+  --color-mist: #f1f1f1;
+  --color-good: #17713f;
+  --color-warn: #8a5a00;
+  --color-bad: #b3261e;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+@layer base {
+  html { background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans); font-size: 15px; }
+  body { margin: 0; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 2px solid black; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+}
+
+@layer components {
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; border-radius: 999px; padding: .5rem 1rem;
+    font-weight: 600; font-size: .88rem; border: 1px solid var(--color-line); background: white; color: black; cursor: pointer; }
+  .btn:hover:not(:disabled) { border-color: black; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-dark { background: black; border-color: black; color: white; }
+  .btn-dark:hover:not(:disabled) { background: var(--color-graphite); }
+  .field { display: block; width: 100%; border: 1px solid var(--color-line); border-radius: 8px; background: white; padding: .55rem .7rem; }
+  .field:focus { outline: 2px solid black; outline-offset: -1px; }
+  .label { display: block; font-size: .8rem; font-weight: 600; color: var(--color-graphite); margin-bottom: .3rem; }
+  .card { background: white; border: 1px solid var(--color-line); border-radius: 12px; }
+  .brief { font-family: var(--font-serif); font-size: 1.1rem; line-height: 1.7; max-width: 68ch; }
+  .brief h1 { font-size: 1.9rem; line-height: 1.2; font-weight: 500; margin: 0 0 1rem; letter-spacing: -0.01em; }
+  .brief h2 { font-family: var(--font-sans); font-size: 1rem; font-weight: 700; margin: 1.8rem 0 .5rem; }
+  .brief h3 { font-family: var(--font-sans); font-size: .95rem; font-weight: 600; margin: 1.2rem 0 .3rem; }
+  .brief p, .brief li { margin: .5rem 0; }
+  .brief ul, .brief ol { padding-left: 1.3rem; }
+  .brief ul { list-style: disc; } .brief ol { list-style: decimal; }
+  .brief blockquote { border-left: 2px solid var(--color-fog); padding-left: 1rem; color: var(--color-ash); font-style: italic; }
+  .brief table { font-family: var(--font-sans); font-size: .85rem; border-collapse: collapse; }
+  .brief td, .brief th { border: 1px solid var(--color-line); padding: .3rem .5rem; }
+  .cite { font-family: var(--font-sans); font-size: .68rem; font-weight: 700; vertical-align: super; padding: 0 .3em; margin: 0 .05em;
+    border-radius: 4px; background: var(--color-mist); color: black; text-decoration: none; }
+  .cite:hover, .cite[aria-current="true"] { background: black; color: white; }
+  .num { font-variant-numeric: tabular-nums; }
+}
