@@ -14,6 +14,7 @@ Rules that protect accuracy:
 from __future__ import annotations
 
 import asyncio
+import random
 import re
 import time
 import xml.etree.ElementTree as ET
@@ -53,6 +54,23 @@ class Limiter:
 
 LIMITS = {'arxiv': Limiter(3.0), 'semantic_scholar': Limiter(1.1), 'openalex': Limiter(0.2)}
 _CACHE: dict[tuple, tuple[float, list[dict]]] = {}
+ATTEMPTS = 4
+MAX_WAIT = 20.0
+
+
+def backoff(attempt: int, response: httpx.Response | None = None) -> float:
+    """Seconds to wait before retrying: the server's Retry-After if it sends one, else 2, 4, 8 s plus jitter."""
+    retry_after = response.headers.get('retry-after', '') if response is not None else ''
+    if retry_after.strip().isdigit():
+        return min(float(retry_after), MAX_WAIT)
+    return min(2.0 * 2 ** attempt + random.uniform(0, 1), MAX_WAIT)
+
+
+def rate_limit_message(name: str) -> str:
+    if name == 'semantic_scholar' and not config.SEMANTIC_SCHOLAR_API_KEY:
+        return ('Semantic Scholar is busy: its free, shared rate limit was reached (HTTP 429) after several retries. '
+                'Results come from the other databases. A free SEMANTIC_SCHOLAR_API_KEY in .env gives you your own limit.')
+    return f'{PROVIDERS[name]["label"]} is rate-limiting requests (HTTP 429) after several retries. Try again in a minute.'
 
 
 def search_words(topic: str) -> list[str]:
@@ -235,7 +253,8 @@ async def search(topic: str, providers: list[str], limit: int = 5, year_from: in
     errors: dict[str, str] = {}
 
     async def run(name):
-        for attempt in range(3):
+        label = PROVIDERS[name]['label']
+        for attempt in range(ATTEMPTS):
             await LIMITS[name].wait()
             try:
                 async with httpx.AsyncClient(timeout=20, follow_redirects=True, headers={'User-Agent': USER_AGENT}) as client:
@@ -244,14 +263,16 @@ async def search(topic: str, providers: list[str], limit: int = 5, year_from: in
                 errors[name] = str(exc)
                 return []
             except httpx.HTTPStatusError as exc:
-                if exc.response.status_code not in (429, 500, 502, 503, 504) or attempt == 2:
-                    errors[name] = f'{PROVIDERS[name]["label"]} returned HTTP {exc.response.status_code}.'
+                status = exc.response.status_code
+                if status not in (429, 500, 502, 503, 504) or attempt == ATTEMPTS - 1:
+                    errors[name] = rate_limit_message(name) if status == 429 else f'{label} returned HTTP {status}.'
                     return []
-                await asyncio.sleep(2 * (attempt + 1))
+                await asyncio.sleep(backoff(attempt, exc.response))
             except (httpx.TimeoutException, httpx.NetworkError, ValueError):
-                if attempt == 2:
-                    errors[name] = f'{PROVIDERS[name]["label"]} is unreachable.'
+                if attempt == ATTEMPTS - 1:
+                    errors[name] = f'{label} is unreachable.'
                     return []
+                await asyncio.sleep(backoff(attempt))
         return []
 
     groups = await asyncio.gather(*(run(p) for p in providers))

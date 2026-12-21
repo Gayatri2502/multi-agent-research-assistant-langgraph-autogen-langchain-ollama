@@ -71,7 +71,7 @@ Open <http://127.0.0.1:8002>. History and approval checkpoints are stored in `.r
 | Setting | Variable | Notes |
 | --- | --- | --- |
 | Model | `OLLAMA_MODEL` | default `nemotron-3-nano:4b`; any Ollama chat model with JSON output |
-| Semantic Scholar key | `SEMANTIC_SCHOLAR_API_KEY` | optional; raises the rate limit |
+| Semantic Scholar key | `SEMANTIC_SCHOLAR_API_KEY` | optional but recommended; without it you share a busy public rate limit and may see HTTP 429 ([free key](https://www.semanticscholar.org/product/api#api-key-form)) |
 | OpenAlex key | `OPENALEX_API_KEY` | required to enable OpenAlex (free at openalex.org) |
 | Allowed origins | `RESEARCH_ALLOWED_ORIGINS` | exact origins that may call the backend |
 
