@@ -1,4 +1,6 @@
+import { motion } from 'motion/react';
 import type { Run } from '../lib/api';
+import { snappy } from '../lib/motion';
 
 type NodeState = 'idle' | 'active' | 'done' | 'blocked';
 const NODES = [
@@ -43,30 +45,36 @@ export function AgentGraph({ run, selected, onSelect }: { run: Run | null; selec
   const revisions = Math.max(0, (run?.attempts ?? run?.events.filter(e => e.role === 'writer' && e.seconds !== undefined).length ?? 0) - 1);
   const pos = Object.fromEntries(NODES.map(n => [n.id, n]));
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto no-scrollbar -mx-1 px-1">
       <svg viewBox="0 0 800 190" className="min-w-[640px] w-full h-auto" role="group" aria-label="Research team workflow">
-        <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#a3a3a3" /></marker></defs>
+        <defs>
+          <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" style={{ fill: 'var(--text-3)' }} /></marker>
+          <filter id="glow" x="-30%" y="-60%" width="160%" height="220%"><feDropShadow dx="0" dy="6" stdDeviation="8" floodColor="#000" floodOpacity=".22" /></filter>
+        </defs>
         {EDGES.map(([a, b]) => {
           const done = st[a] === 'done' && st[b] !== 'idle';
-          return <line key={a + b} x1={pos[a].x + 52} y1={pos[a].y} x2={pos[b].x - 56} y2={pos[b].y} stroke={done ? '#000' : '#cfcfcf'} strokeWidth={done ? 1.6 : 1.2} markerEnd="url(#arrow)" />;
+          return <line key={a + b} x1={pos[a].x + 52} y1={pos[a].y} x2={pos[b].x - 56} y2={pos[b].y} style={{ stroke: done ? 'var(--text)' : 'var(--border-strong)', transition: 'stroke .4s' }} strokeWidth={done ? 1.6 : 1.2} markerEnd="url(#arrow)" />;
         })}
-        <path d="M560 118 C 540 175, 420 175, 400 118" fill="none" stroke={revisions ? '#000' : '#cfcfcf'} strokeDasharray="4 4" markerEnd="url(#arrow)" />
-        <text x="480" y="182" textAnchor="middle" fontSize="11" fill="#6a6a6a">{revisions ? `${revisions} revision${revisions > 1 ? 's' : ''}` : 'revise if QA fails'}</text>
+        <path d="M560 118 C 540 175, 420 175, 400 118" fill="none" style={{ stroke: revisions ? 'var(--text)' : 'var(--border-strong)' }} strokeDasharray="4 4" markerEnd="url(#arrow)" />
+        <text x="480" y="182" textAnchor="middle" fontSize="11" style={{ fill: 'var(--text-2)' }}>{revisions ? `${revisions} revision${revisions > 1 ? 's' : ''}` : 'revise if QA fails'}</text>
         {NODES.map(n => {
           const s = st[n.id];
-          const fill = s === 'active' ? '#000' : s === 'done' ? '#f1f1f1' : '#fff';
-          const text = s === 'active' ? '#fff' : s === 'idle' ? '#a3a3a3' : '#000';
+          const fill = s === 'active' ? 'var(--inverse)' : s === 'done' ? 'var(--surface-sunk)' : 'var(--surface-2)';
+          const text = s === 'active' ? 'var(--on-inverse)' : s === 'idle' ? 'var(--text-3)' : 'var(--text)';
+          const stroke = s === 'blocked' ? 'var(--bad)' : selected === n.id ? 'var(--text)' : s === 'idle' ? 'var(--border)' : s === 'active' ? 'transparent' : 'var(--border-strong)';
           return (
-            <g key={n.id} tabIndex={0} role="button" aria-label={`${n.label}: ${s}`} onClick={() => onSelect?.(n.id)}
-              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') onSelect?.(n.id); }} className="cursor-pointer outline-none">
-              <rect x={n.x - 54} y={n.y - 26} width={108} height={52} rx={26} fill={fill}
-                stroke={s === 'blocked' ? '#b3261e' : selected === n.id ? '#000' : s === 'idle' ? '#e2e2e2' : '#000'}
+            <motion.g key={n.id} tabIndex={0} role="button" aria-label={`${n.label}: ${s}`} aria-pressed={selected === n.id} onClick={() => onSelect?.(n.id)}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect?.(n.id); } }}
+              whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }} transition={snappy}
+              style={{ transformBox: 'fill-box', transformOrigin: 'center' }} className="cursor-pointer outline-none [&:focus-visible>rect]:[stroke:var(--text)] [&:focus-visible>rect]:[stroke-width:2.5]">
+              <rect x={n.x - 54} y={n.y - 26} width={108} height={52} rx={26} filter={s === 'active' ? 'url(#glow)' : undefined}
+                style={{ fill, stroke, transition: 'fill .4s, stroke .4s' }}
                 strokeWidth={selected === n.id || s === 'blocked' ? 2 : 1} strokeDasharray={s === 'blocked' ? '5 3' : undefined}>
-                {s === 'active' && <animate attributeName="opacity" values="1;.75;1" dur="1.6s" repeatCount="indefinite" />}
+                {s === 'active' && <animate attributeName="opacity" values="1;.8;1" dur="1.6s" repeatCount="indefinite" />}
               </rect>
-              <text x={n.x} y={n.y - 2} textAnchor="middle" fontSize="13" fontWeight="700" fill={text}>{n.label}</text>
-              <text x={n.x} y={n.y + 13} textAnchor="middle" fontSize="10.5" fill={s === 'active' ? '#d4d4d4' : '#6a6a6a'}>{n.sub}</text>
-            </g>
+              <text x={n.x} y={n.y - 2} textAnchor="middle" fontSize="13" fontWeight="650" style={{ fill: text }}>{n.label}</text>
+              <text x={n.x} y={n.y + 13} textAnchor="middle" fontSize="10.5" style={{ fill: s === 'active' ? 'var(--on-inverse)' : 'var(--text-2)', opacity: s === 'active' ? 0.72 : 1 }}>{n.sub}</text>
+            </motion.g>
           );
         })}
       </svg>

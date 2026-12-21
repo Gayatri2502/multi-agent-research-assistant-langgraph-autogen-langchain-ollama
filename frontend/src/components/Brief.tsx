@@ -21,7 +21,7 @@ export function Brief({ markdown, sources, active, onCite }: { markdown: string;
               return known.has(id)
                 ? <a href={href} className="cite" aria-current={active === id} title={sources.find(s => s.id === id)?.title}
                     onClick={e => { e.preventDefault(); onCite?.(id); document.getElementById(`source-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }}>{id}</a>
-                : <span className="cite !bg-bad !text-white" title="Not a retrieved source">{id}?</span>;
+                : <span className="cite !bg-bad/15 !text-bad !border-bad/30" title="Not a retrieved source">{id}?</span>;
             }
             return <a href={href} target="_blank" rel="noreferrer" className="underline">{children}</a>;
           },
