@@ -80,5 +80,5 @@ def test_validation_origin_guard_and_config(app_module):
         assert client.post('/api/runs', json={'topic': 'valid topic', 'settings': {'limit': 50}}).status_code == 422
         assert client.get('/api/config', headers={'Origin': 'https://evil.example'}).status_code == 403
         cfg = client.get('/api/config').json()
-        assert cfg['providers']['openalex']['needs_key'] is True and cfg['defaults']['max_revisions'] == 2
+        assert cfg['providers']['openalex']['available'] is True and 'openalex' in cfg['defaults']['providers'] and cfg['defaults']['max_revisions'] == 2
         assert client.get('/api/runs/nope').status_code == 404

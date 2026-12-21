@@ -27,7 +27,7 @@ from . import config
 PROVIDERS = {
     'arxiv': {'label': 'arXiv', 'needs_key': False},
     'semantic_scholar': {'label': 'Semantic Scholar', 'needs_key': False},
-    'openalex': {'label': 'OpenAlex', 'needs_key': True},
+    'openalex': {'label': 'OpenAlex', 'needs_key': False},  # works without a key; a free key raises the daily budget
 }
 USER_AGENT = 'ResearchStudio/2.0 (local research assistant' + (f'; mailto:{config.CONTACT_EMAIL}' if config.CONTACT_EMAIL else '') + ')'
 
@@ -70,6 +70,9 @@ def rate_limit_message(name: str) -> str:
     if name == 'semantic_scholar' and not config.SEMANTIC_SCHOLAR_API_KEY:
         return ('Semantic Scholar is busy: its free, shared rate limit was reached (HTTP 429) after several retries. '
                 'Results come from the other databases. A free SEMANTIC_SCHOLAR_API_KEY in .env gives you your own limit.')
+    if name == 'openalex' and not config.OPENALEX_API_KEY:
+        return ('OpenAlex is rate-limiting requests (HTTP 429): the keyless daily budget is used up. '
+                'A free OPENALEX_API_KEY in .env gives a 10x larger budget.')
     return f'{PROVIDERS[name]["label"]} is rate-limiting requests (HTTP 429) after several retries. Try again in a minute.'
 
 
@@ -189,13 +192,13 @@ def parse_openalex(payload: dict) -> list[dict]:
 
 
 async def openalex(client: httpx.AsyncClient, topic: str, limit: int, year_from: int | None) -> list[dict]:
-    if not config.OPENALEX_API_KEY:
-        raise SourceError('OpenAlex needs a free API key: set OPENALEX_API_KEY in .env.')
-    params = {'search': ' '.join(search_words(topic)), 'per_page': min(limit * 2, 100), 'api_key': config.OPENALEX_API_KEY,
+    params = {'search': ' '.join(search_words(topic)), 'per_page': min(limit * 2, 100), 'filter': 'has_abstract:true',
               'select': 'id,doi,ids,display_name,publication_year,publication_date,primary_location,authorships,'
                         'cited_by_count,abstract_inverted_index'}
+    if config.OPENALEX_API_KEY:
+        params['api_key'] = config.OPENALEX_API_KEY
     if year_from:
-        params['filter'] = f'from_publication_date:{year_from}-01-01'
+        params['filter'] += f',from_publication_date:{year_from}-01-01'
     response = await client.get('https://api.openalex.org/works', params=params)
     response.raise_for_status()
     return parse_openalex(response.json())

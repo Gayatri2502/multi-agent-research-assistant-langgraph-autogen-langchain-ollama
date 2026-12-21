@@ -365,7 +365,7 @@ function Connect({ onRetry }: { onRetry: () => Promise<void> }) {
       <motion.section variants={rise}>
         <p className="eyebrow mb-3">LangGraph · AutoGen · LangChain · Ollama</p>
         <h1 className="font-display text-[2.4rem] sm:text-[3.2rem] leading-[1.02] font-bold tracking-[-0.04em] mb-5 max-w-[16ch]">A research team that runs on your own computer.</h1>
-        <p className="text-ash text-[1.05rem] leading-relaxed max-w-prose mb-8">Research Studio searches arXiv and Semantic Scholar, has three local AI agents read the abstracts, checks every citation against the original text, and stops for your approval before anything is final. The models run in Ollama on your machine, so this page needs your local backend.</p>
+        <p className="text-ash text-[1.05rem] leading-relaxed max-w-prose mb-8">Research Studio searches arXiv, Semantic Scholar and OpenAlex, has three local AI agents read the abstracts, checks every citation against the original text, and stops for your approval before anything is final. The models run in Ollama on your machine, so this page needs your local backend.</p>
         <motion.ul variants={stagger} className="grid sm:grid-cols-3 gap-3 text-sm">
           {[['Real sources', 'Only retrieved abstracts. A failed search never turns into invented papers.'],
             ['Checked citations', 'Every quote is resolved to the exact source passage by code, not by the model.'],

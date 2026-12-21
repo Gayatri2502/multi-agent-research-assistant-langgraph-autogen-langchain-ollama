@@ -61,7 +61,7 @@ def now() -> str:
 
 class RunSettings(BaseModel):
     """Everything the Playground can change. Defaults are the App's recommended settings."""
-    providers: list[Literal['arxiv', 'semantic_scholar', 'openalex']] = ['arxiv', 'semantic_scholar']
+    providers: list[Literal['arxiv', 'semantic_scholar', 'openalex']] = ['arxiv', 'semantic_scholar', 'openalex']
     limit: int = Field(default=5, ge=1, le=12)
     year_from: int | None = Field(default=None, ge=1900, le=2100)
     max_revisions: int = Field(default=2, ge=0, le=3)
@@ -176,14 +176,14 @@ async def health():
 @app.get('/api/config')
 async def get_config():
     return {'backend': 'local', 'version': app.version, 'ollama': await agents.status(),
-            'providers': {k: {**v, 'available': not v['needs_key'] or bool(config.OPENALEX_API_KEY)}
+            'providers': {k: {**v, 'available': True}
                           for k, v in sources.PROVIDERS.items()},
             'defaults': RunSettings().model_dump(), 'max_active': config.MAX_ACTIVE_RUNS}
 
 
 class SourcePreview(BaseModel):
     topic: str = Field(min_length=3, max_length=500)
-    providers: list[Literal['arxiv', 'semantic_scholar', 'openalex']] = ['arxiv', 'semantic_scholar']
+    providers: list[Literal['arxiv', 'semantic_scholar', 'openalex']] = ['arxiv', 'semantic_scholar', 'openalex']
     limit: int = Field(default=5, ge=1, le=12)
     year_from: int | None = None
 

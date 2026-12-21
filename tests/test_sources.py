@@ -111,3 +111,19 @@ def test_persistent_rate_limit_explains_the_free_key(monkeypatch):
     sources._CACHE.clear()
     result = asyncio.run(sources.search('rag evaluation limited', ['semantic_scholar'], 5))
     assert 'SEMANTIC_SCHOLAR_API_KEY' in result['errors']['semantic_scholar']
+
+
+def test_openalex_works_without_a_key(monkeypatch):
+    seen = {}
+
+    def handler(request):
+        seen.update(request.url.params)
+        return httpx.Response(200, json={'results': []})
+    monkeypatch.setattr(sources.config, 'OPENALEX_API_KEY', '')
+
+    async def call():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await sources.openalex(client, 'rag evaluation', 3, 2022)
+    assert asyncio.run(call()) == []
+    assert 'api_key' not in seen and seen['filter'] == 'has_abstract:true,from_publication_date:2022-01-01'
+    assert sources.PROVIDERS['openalex']['needs_key'] is False

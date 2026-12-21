@@ -27,7 +27,7 @@ export function ResearchPage() {
   const [topic, setTopic] = useState('');
   const [mode, setMode] = useState<'local' | 'extractive'>(config?.ollama.ready ? 'local' : 'extractive');
   const [limit, setLimit] = useState(5);
-  const [providers, setProviders] = useState<Provider[]>(['arxiv', 'semantic_scholar']);
+  const [providers, setProviders] = useState<Provider[]>(() => config?.defaults.providers ?? ['arxiv', 'semantic_scholar', 'openalex']);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState('');

@@ -3,7 +3,7 @@
 
 **A local team of AI agents that turns paper abstracts into a cited research brief, checks every citation in code, and waits for your approval.**
 
-Name a question. Research Studio searches arXiv and Semantic Scholar (and OpenAlex with a key) and keeps only papers with abstracts. A researcher and an analyst read them in parallel, a writer drafts the brief, and QA compares every claim with numbered passages from the original abstracts. Python then checks the citations and measures the brief independently of the model. Nothing is final until you approve it. Every run is saved, so you can come back to it later.
+Name a question. Research Studio searches arXiv, Semantic Scholar and OpenAlex and keeps only papers with abstracts. A researcher and an analyst read them in parallel, a writer drafts the brief, and QA compares every claim with numbered passages from the original abstracts. Python then checks the citations and measures the brief independently of the model. Nothing is final until you approve it. Every run is saved, so you can come back to it later.
 
 ![Starting a new research brief](docs/screenshots/research.png)
 
@@ -19,7 +19,7 @@ Name a question. Research Studio searches arXiv and Semantic Scholar (and OpenAl
 
 ```mermaid
 flowchart LR
-    T[Your question] --> C[Search arXiv + Semantic Scholar<br/>+ OpenAlex with a key<br/>merge duplicates]
+    T[Your question] --> C[Search arXiv + Semantic Scholar<br/>+ OpenAlex<br/>merge duplicates]
     C --> R[AutoGen researcher<br/>findings and limits]
     C --> A[AutoGen analyst<br/>reported numbers only]
     R --> W[AutoGen writer<br/>cited brief]
@@ -72,7 +72,7 @@ Open <http://127.0.0.1:8002>. History and approval checkpoints are stored in `.r
 | --- | --- | --- |
 | Model | `OLLAMA_MODEL` | default `nemotron-3-nano:4b`; any Ollama chat model with JSON output |
 | Semantic Scholar key | `SEMANTIC_SCHOLAR_API_KEY` | optional but recommended; without it you share a busy public rate limit and may see HTTP 429 ([free key](https://www.semanticscholar.org/product/api#api-key-form)) |
-| OpenAlex key | `OPENALEX_API_KEY` | required to enable OpenAlex (free at openalex.org) |
+| OpenAlex key | `OPENALEX_API_KEY` | optional; OpenAlex works without one, a free key ([openalex.org](https://openalex.org/settings/api)) raises the daily budget 10x |
 | Allowed origins | `RESEARCH_ALLOWED_ORIGINS` | exact origins that may call the backend |
 
 Command line, without the interface:
