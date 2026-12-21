@@ -14,7 +14,7 @@ const NODES = [
 const EDGES: [string, string][] = [['sources', 'researcher'], ['sources', 'analyst'], ['researcher', 'writer'], ['analyst', 'writer'], ['writer', 'qa'], ['qa', 'you']];
 
 export const ROLE_INFO: Record<string, string> = {
-  sources: 'Searches arXiv and Semantic Scholar (and OpenAlex with a key), merges duplicates and keeps only papers with abstracts.',
+  sources: 'Searches arXiv, Semantic Scholar and OpenAlex, merges duplicates and keeps only papers with abstracts.',
   researcher: 'An AutoGen agent that extracts findings, disagreements and limitations, citing each source.',
   analyst: 'An AutoGen agent that runs at the same time as the researcher and lists only explicitly reported numbers and datasets.',
   writer: 'Waits for both specialists, then writes the brief from the original abstracts and their notes.',

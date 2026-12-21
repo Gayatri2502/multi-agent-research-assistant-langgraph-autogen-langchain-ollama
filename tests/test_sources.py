@@ -1,5 +1,7 @@
 import asyncio
 
+import httpx
+
 from research_assistant import sources
 
 ARXIV = '''<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">
@@ -67,3 +69,61 @@ def test_failed_provider_reports_error_without_inventing_sources(monkeypatch):
     monkeypatch.setattr(sources, 'LIMITS', {k: sources.Limiter(0) for k in sources.FETCHERS})
     result = asyncio.run(sources.search('rag evaluation unique-1', ['arxiv', 'openalex'], 3))
     assert len(result['sources']) == 1 and 'API key' in result['errors']['openalex']
+
+
+def _rate_limited(retry_after=None):
+    request = httpx.Request('GET', 'https://api.semanticscholar.org/graph/v1/paper/search')
+    headers = {'retry-after': retry_after} if retry_after else {}
+    response = httpx.Response(429, request=request, headers=headers)
+    return httpx.HTTPStatusError('429', request=request, response=response)
+
+
+def test_rate_limit_retries_with_backoff_then_succeeds(monkeypatch):
+    calls, waits = [], []
+
+    async def flaky(client, topic, limit, year_from):
+        calls.append(1)
+        if len(calls) < 3:
+            raise _rate_limited('3' if len(calls) == 1 else None)
+        return sources.parse_semantic_scholar(S2)
+
+    async def no_sleep(seconds):
+        waits.append(seconds)
+    monkeypatch.setitem(sources.FETCHERS, 'semantic_scholar', flaky)
+    monkeypatch.setattr(sources.asyncio, 'sleep', no_sleep)
+    monkeypatch.setattr(sources, 'LIMITS', {k: sources.Limiter(0) for k in sources.LIMITS})
+    sources._CACHE.clear()
+    result = asyncio.run(sources.search('rag evaluation retry', ['semantic_scholar'], 5))
+    assert result['errors'] == {} and result['sources'] and len(calls) == 3
+    assert waits[0] == 3.0 and 4.0 <= waits[1] <= 5.0  # Retry-After honoured, then exponential backoff
+
+
+def test_persistent_rate_limit_explains_the_free_key(monkeypatch):
+    async def always_limited(client, topic, limit, year_from):
+        raise _rate_limited()
+
+    async def no_sleep(seconds):
+        return None
+    monkeypatch.setitem(sources.FETCHERS, 'semantic_scholar', always_limited)
+    monkeypatch.setattr(sources.asyncio, 'sleep', no_sleep)
+    monkeypatch.setattr(sources, 'LIMITS', {k: sources.Limiter(0) for k in sources.LIMITS})
+    monkeypatch.setattr(sources.config, 'SEMANTIC_SCHOLAR_API_KEY', '')
+    sources._CACHE.clear()
+    result = asyncio.run(sources.search('rag evaluation limited', ['semantic_scholar'], 5))
+    assert 'SEMANTIC_SCHOLAR_API_KEY' in result['errors']['semantic_scholar']
+
+
+def test_openalex_works_without_a_key(monkeypatch):
+    seen = {}
+
+    def handler(request):
+        seen.update(request.url.params)
+        return httpx.Response(200, json={'results': []})
+    monkeypatch.setattr(sources.config, 'OPENALEX_API_KEY', '')
+
+    async def call():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await sources.openalex(client, 'rag evaluation', 3, 2022)
+    assert asyncio.run(call()) == []
+    assert 'api_key' not in seen and seen['filter'] == 'has_abstract:true,from_publication_date:2022-01-01'
+    assert sources.PROVIDERS['openalex']['needs_key'] is False
