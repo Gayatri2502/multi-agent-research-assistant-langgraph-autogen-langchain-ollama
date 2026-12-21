@@ -1,54 +1,156 @@
 @import "tailwindcss";
 
-/* Research Studio keeps its established black / white / gray identity.
-   Colour appears only where a metric must say pass or fail. */
-@theme {
-  --color-canvas: #fafafa;
-  --color-sheet: #ffffff;
-  --color-ink: #000000;
-  --color-graphite: #2b2b2b;
-  --color-ash: #6a6a6a;
-  --color-fog: #a3a3a3;
-  --color-line: #e2e2e2;
-  --color-mist: #f1f1f1;
-  --color-good: #17713f;
-  --color-warn: #8a5a00;
-  --color-bad: #b3261e;
-  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Newsreader", Georgia, serif;
+/* Research Studio · liquid glass.
+   Black, white and translucent layers. Colour appears only where a metric must say pass, warn or fail.
+   Every token has a light and a dark value; components read only the tokens. */
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --bg: #f5f5f7;
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-2: rgba(255, 255, 255, 0.88);
+  --surface-sunk: rgba(0, 0, 0, 0.035);
+  --border: rgba(0, 0, 0, 0.07);
+  --border-strong: rgba(0, 0, 0, 0.14);
+  --highlight: rgba(255, 255, 255, 0.9);
+  --text: #1d1d1f;
+  --text-2: #6e6e73;
+  --text-3: #86868b;
+  --graphite: #3a3a3c;
+  --inverse: #1d1d1f;
+  --on-inverse: #ffffff;
+  --good: #1a7f45;
+  --warn: #9a6200;
+  --bad: #c4291c;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 28px rgba(0, 0, 0, 0.06);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.05), 0 18px 44px rgba(0, 0, 0, 0.1);
+  --shadow-float: 0 4px 12px rgba(0, 0, 0, 0.06), 0 30px 70px rgba(0, 0, 0, 0.14);
+  --ambient-1: rgba(255, 255, 255, 1);
+  --ambient-2: rgba(190, 196, 214, 0.55);
+  --ambient-3: rgba(214, 210, 200, 0.5);
+  --scrim: rgba(245, 245, 247, 0.45);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #080808;
+  --surface: rgba(255, 255, 255, 0.055);
+  --surface-2: rgba(255, 255, 255, 0.085);
+  --surface-sunk: rgba(255, 255, 255, 0.04);
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --highlight: rgba(255, 255, 255, 0.09);
+  --text: #ffffff;
+  --text-2: #a1a1aa;
+  --text-3: #71717a;
+  --graphite: #d4d4d8;
+  --inverse: #ffffff;
+  --on-inverse: #0a0a0a;
+  --good: #4ade80;
+  --warn: #fbbf24;
+  --bad: #f87171;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.55), 0 20px 50px rgba(0, 0, 0, 0.6);
+  --shadow-float: 0 6px 16px rgba(0, 0, 0, 0.6), 0 34px 80px rgba(0, 0, 0, 0.7);
+  --ambient-1: rgba(255, 255, 255, 0.07);
+  --ambient-2: rgba(120, 130, 170, 0.12);
+  --ambient-3: rgba(170, 160, 140, 0.07);
+  --scrim: rgba(0, 0, 0, 0.5);
+}
+
+/* Existing class names (bg-mist, text-ash …) map onto the theme tokens, so every screen follows the theme. */
+@theme inline {
+  --color-canvas: var(--bg);
+  --color-sheet: var(--surface-2);
+  --color-ink: var(--text);
+  --color-graphite: var(--graphite);
+  --color-ash: var(--text-2);
+  --color-fog: var(--text-3);
+  --color-line: var(--border);
+  --color-mist: var(--surface-sunk);
+  --color-inverse: var(--inverse);
+  --color-on-inverse: var(--on-inverse);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+  --font-serif: ui-serif, "New York", "Iowan Old Style", Charter, Georgia, serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 @layer base {
-  html { background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans); font-size: 15px; }
-  body { margin: 0; min-height: 100vh; -webkit-font-smoothing: antialiased; }
-  :focus-visible { outline: 2px solid black; outline-offset: 2px; }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  html { background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 15px; letter-spacing: -0.006em; }
+  body { margin: 0; min-height: 100vh; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  ::selection { background: var(--inverse); color: var(--on-inverse); }
+  :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 6px; }
+  h1, h2, h3 { font-family: var(--font-display); }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 }
 
 @layer components {
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; border-radius: 999px; padding: .5rem 1rem;
-    font-weight: 600; font-size: .88rem; border: 1px solid var(--color-line); background: white; color: black; cursor: pointer; }
-  .btn:hover:not(:disabled) { border-color: black; }
-  .btn:disabled { opacity: .45; cursor: not-allowed; }
-  .btn-dark { background: black; border-color: black; color: white; }
-  .btn-dark:hover:not(:disabled) { background: var(--color-graphite); }
-  .field { display: block; width: 100%; border: 1px solid var(--color-line); border-radius: 8px; background: white; padding: .55rem .7rem; }
-  .field:focus { outline: 2px solid black; outline-offset: -1px; }
-  .label { display: block; font-size: .8rem; font-weight: 600; color: var(--color-graphite); margin-bottom: .3rem; }
-  .card { background: white; border: 1px solid var(--color-line); border-radius: 12px; }
-  .brief { font-family: var(--font-serif); font-size: 1.1rem; line-height: 1.7; max-width: 68ch; }
-  .brief h1 { font-size: 1.9rem; line-height: 1.2; font-weight: 500; margin: 0 0 1rem; letter-spacing: -0.01em; }
+  /* Liquid glass: translucent fill, blur, a fine border and an inner top highlight. */
+  .glass, .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: inset 0 1px 0 var(--highlight), var(--shadow);
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
+    backdrop-filter: blur(24px) saturate(170%);
+  }
+  .glass-strong {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    box-shadow: inset 0 1px 0 var(--highlight), var(--shadow-float);
+    -webkit-backdrop-filter: blur(32px) saturate(180%);
+    backdrop-filter: blur(32px) saturate(180%);
+  }
+  .well { background: var(--surface-sunk); border: 1px solid var(--border); border-radius: 14px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .45rem; border-radius: 999px; padding: .5rem 1.05rem;
+    font-weight: 590; font-size: .875rem; line-height: 1.25rem; white-space: nowrap; cursor: pointer; user-select: none;
+    color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
+    box-shadow: inset 0 1px 0 var(--highlight), 0 1px 2px rgba(0, 0, 0, .06);
+    -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
+    transition: border-color .2s, background-color .2s, color .2s, box-shadow .2s;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--border-strong); box-shadow: inset 0 1px 0 var(--highlight), var(--shadow); }
+  .btn:disabled { opacity: .42; cursor: not-allowed; }
+  .btn-primary, .btn-dark { background: var(--inverse); color: var(--on-inverse); border-color: transparent; box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 6px 18px rgba(0,0,0,.14); }
+  .btn-primary:hover:not(:disabled), .btn-dark:hover:not(:disabled) { border-color: transparent; opacity: .9; }
+  .btn-ghost { background: transparent; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--text-2); }
+  .btn-ghost:hover:not(:disabled) { color: var(--text); background: var(--surface-sunk); border-color: transparent; box-shadow: none; }
+  .btn-icon { padding: .5rem; }
+
+  .field {
+    display: block; width: 100%; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-sunk); color: var(--text);
+    padding: .6rem .8rem; transition: border-color .2s, background-color .2s, box-shadow .2s;
+  }
+  .field::placeholder { color: var(--text-3); }
+  .field:focus { outline: none; border-color: var(--border-strong); background: var(--surface-2); box-shadow: 0 0 0 4px var(--surface-sunk); }
+  select.field { appearance: none; }
+  .label { display: block; font-size: .78rem; font-weight: 600; color: var(--text-2); margin-bottom: .35rem; letter-spacing: 0; }
+  .eyebrow { font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+
+  input[type="range"] { accent-color: var(--inverse); }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--inverse); }
+
+  .brief { font-family: var(--font-serif); font-size: 1.1rem; line-height: 1.72; max-width: 68ch; color: var(--text); }
+  .brief h1 { font-family: var(--font-display); font-size: 1.9rem; line-height: 1.15; font-weight: 700; margin: 0 0 1rem; letter-spacing: -0.025em; }
   .brief h2 { font-family: var(--font-sans); font-size: 1rem; font-weight: 700; margin: 1.8rem 0 .5rem; }
   .brief h3 { font-family: var(--font-sans); font-size: .95rem; font-weight: 600; margin: 1.2rem 0 .3rem; }
   .brief p, .brief li { margin: .5rem 0; }
   .brief ul, .brief ol { padding-left: 1.3rem; }
   .brief ul { list-style: disc; } .brief ol { list-style: decimal; }
-  .brief blockquote { border-left: 2px solid var(--color-fog); padding-left: 1rem; color: var(--color-ash); font-style: italic; }
+  .brief blockquote { border-left: 2px solid var(--text-3); padding-left: 1rem; color: var(--text-2); font-style: italic; }
   .brief table { font-family: var(--font-sans); font-size: .85rem; border-collapse: collapse; }
-  .brief td, .brief th { border: 1px solid var(--color-line); padding: .3rem .5rem; }
-  .cite { font-family: var(--font-sans); font-size: .68rem; font-weight: 700; vertical-align: super; padding: 0 .3em; margin: 0 .05em;
-    border-radius: 4px; background: var(--color-mist); color: black; text-decoration: none; }
-  .cite:hover, .cite[aria-current="true"] { background: black; color: white; }
+  .brief td, .brief th { border: 1px solid var(--border); padding: .3rem .5rem; }
+  .cite { font-family: var(--font-sans); font-size: .66rem; font-weight: 700; vertical-align: super; padding: .05em .38em; margin: 0 .06em;
+    border-radius: 6px; background: var(--surface-sunk); border: 1px solid var(--border); color: var(--text); text-decoration: none; transition: background-color .2s, color .2s; }
+  .cite:hover, .cite[aria-current="true"] { background: var(--inverse); color: var(--on-inverse); border-color: transparent; }
   .num { font-variant-numeric: tabular-nums; }
+  .no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }
 }
